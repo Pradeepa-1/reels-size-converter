@@ -47,7 +47,6 @@ function buildFilterComplex({ mode, outputWidth, outputHeight }) {
     );
   }
 
-  // blur_background (default)
   return (
     `[0:v]scale=${outputWidth}:${outputHeight}:force_original_aspect_ratio=increase,` +
     `crop=${outputWidth}:${outputHeight},` +
@@ -73,23 +72,17 @@ async function convertToReels({
   const rawWidth       = (outputHeight * 9) / 16;
   const outputWidth    = rawWidth % 2 === 0 ? rawWidth : rawWidth + 1;
   const outputFilename = `${uuidv4()}.mp4`;
-
-  // Forward slashes — FFmpeg on Windows cannot handle backslashes
-  const outputPath = OUTPUT_DIR + '/' + outputFilename;
-  const inputSafe  = inputPath.replace(/\\/g, '/');
+  const outputPath     = path.join(OUTPUT_DIR, outputFilename);
 
   const filterComplex = buildFilterComplex({ mode, outputWidth, outputHeight });
   const videoBitrate  = isPaid ? '4000k' : '2000k';
 
   return new Promise((resolve, reject) => {
-    ffmpeg(inputSafe)
+    ffmpeg(inputPath)
       .outputOptions([
-        // Video filter
         '-filter_complex', filterComplex,
         '-map', '[outv]',
-        // Include audio stream if present (? = optional, won't fail if missing)
         '-map', '0:a?',
-        // Codec settings
         '-c:v', 'libx264',
         '-preset', 'fast',
         '-b:v', videoBitrate,
