@@ -3,7 +3,7 @@ const path   = require('path');
 const fs     = require('fs');
 const { v4: uuidv4 } = require('uuid');
 
-const OUTPUT_DIR = 'C:/Users/ELCOT/Downloads/reels-full/reels-full/backend/outputs';
+const OUTPUT_DIR = path.resolve(process.env.OUTPUT_DIR || './outputs');
 
 if (!fs.existsSync(OUTPUT_DIR)) fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
